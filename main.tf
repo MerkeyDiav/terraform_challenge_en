@@ -13,7 +13,7 @@ resource "aws_instance" "ec2-test" {
               yum install -y httpd
               systemctl start httpd
               systemctl enable httpd
-              echo "Hello, World!" > /var/www/html/index.html
+              echo "Hello World" > /var/www/html/index.html
               EOF
 
   tags = {
@@ -32,7 +32,7 @@ resource "aws_security_group" "http_sg" {
         from_port = 80
         to_port = 80
         protocol = "tcp"
-        cidr_blocks = ["172.31.0.0/16"]
+        cidr_blocks = ["0.0.0.0/0"]
     }
 
     egress {
@@ -40,7 +40,7 @@ resource "aws_security_group" "http_sg" {
         from_port = 0
         to_port = 0
         protocol = "-1"
-        cidr_blocks = ["172.31.0.0/16"]
+        cidr_blocks = ["0.0.0.0/0"]
     }
   
 }
