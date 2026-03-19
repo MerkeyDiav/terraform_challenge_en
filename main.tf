@@ -2,6 +2,15 @@ provider "aws" {
   region = "ca-central-1"
 }
 
+terraform {
+  backend "s3" {
+    bucket = "my-bucketterraform-state"
+    key    = "terraform.tfstate"
+    region = "ca-central-1"
+    encrypt = true 
+    use_lock_table = true    
+  }
+}
 
 resource "aws_security_group" "http_sg" {
     name = "allow-http"
@@ -99,5 +108,40 @@ resource "aws_lb_listener" "web_listener" {
   default_action {
     type = "forward"
     target_group_arn = aws_lb_target_group.web_tg.arn
+  }
+}
+
+resource "aws_s3_bucket" "tf_state" {
+  bucket = "my-bucketterraform-state"
+  lifecycle {
+    prevent_destroy = true
+  }
+  
+}
+
+resource "aws_s3_bucket_versioning" "enable" {
+  bucket = aws_s3_bucket.tf_state.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "default" {
+  bucket = aws_s3_bucket.tf_state.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+
+resource "aws_dynamodb_table" "terraform_locks" {
+  name = "terraform-state-locks"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key = "LockID"
+  attribute {
+    name = "LockID"
+    type = "S"
   }
 }
