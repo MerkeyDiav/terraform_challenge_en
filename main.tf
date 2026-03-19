@@ -8,7 +8,9 @@ terraform {
     key    = "terraform.tfstate"
     region = "ca-central-1"
     encrypt = true 
-    use_lock_table = true    
+    dynamodb_table = "terraform-state-locks"
+    use_lockfile = true
+    
   }
 }
 
@@ -114,7 +116,7 @@ resource "aws_lb_listener" "web_listener" {
 resource "aws_s3_bucket" "tf_state" {
   bucket = "my-bucketterraform-state"
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = false
   }
   
 }
