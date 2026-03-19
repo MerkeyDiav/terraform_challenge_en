@@ -101,8 +101,3 @@ resource "aws_lb_listener" "web_listener" {
     target_group_arn = aws_lb_target_group.web_tg.arn
   }
 }
-
-output "alb_dns_name" {
-  value = aws_lb.web_alb.dns_name
-  description = "public url for our cluster web server"
-}
