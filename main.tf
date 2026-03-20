@@ -114,7 +114,7 @@ resource "aws_lb_listener" "web_listener" {
 }
 
 resource "aws_s3_bucket" "tf_state" {
-  bucket = "my-bucketterraform-state"
+  bucket = "my-bucketterraform-state-${terraform.workspace}"
   lifecycle {
     prevent_destroy = false
   }
