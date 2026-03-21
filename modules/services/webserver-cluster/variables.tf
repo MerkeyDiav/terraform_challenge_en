@@ -32,3 +32,18 @@ variable "max_size" {
   type = number
   default = 5
 }
+
+variable "vpc_id" {
+  description = "ID of the VPC to deploy resources into"
+  type        = string
+}
+
+variable "subnet_ids" {
+  description = "List of subnet IDs for ASG and ALB"
+  type        = list(string)
+}
+
+variable "ami_id" {
+  description = "AMI ID to use for EC2 instances"
+  type        = string
+}
