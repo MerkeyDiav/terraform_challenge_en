@@ -19,13 +19,13 @@ resource "aws_security_group" "http_sg" {
     description = "Allow HTTP inbound traffic"
     vpc_id = "vpc-0df1549ece61ab5f8"
 
-    ingress {
-        description = "HTTP port anywhere"
-        from_port = 80
-        to_port = 80
-        protocol = "tcp"
-        cidr_blocks = ["0.0.0.0/0"]
-    }
+    # ingress {
+    #     description = "HTTP port anywhere"
+    #     from_port = 80
+    #     to_port = 80
+    #     protocol = "tcp"
+    #     cidr_blocks = ["0.0.0.0/0"]
+    # }
 
     egress {
         description = "Allow all outbound traffic"
@@ -35,6 +35,17 @@ resource "aws_security_group" "http_sg" {
         cidr_blocks = var.egress_cidr
     }
   
+}
+
+resource "aws_security_group_rule" "ingress_ports" {
+  for_each = var.allowed_ports
+  type = "ingress"
+  from_port = each.value
+  to_port = each.value
+  protocol = "tcp"
+  cidr_blocks = ["0.0.0.0/0"]
+  security_group_id = aws_security_group.http_sg.id
+  description = "Allow inbound traffic on port ${each.value}"
 }
 
 
@@ -88,6 +99,7 @@ resource "aws_autoscaling_group" "web_asg" {
   }
 }
 
+
 resource "aws_lb" "web_alb" {
   name = "${var.cluster_name}-alb"
   internal = false
@@ -96,6 +108,7 @@ resource "aws_lb" "web_alb" {
   subnets = data.aws_subnets.selected.ids
 }
 
+
 resource "aws_lb_target_group" "web_tg" {
   name = "${var.cluster_name}-tg"
   port = 80
@@ -103,6 +116,7 @@ resource "aws_lb_target_group" "web_tg" {
   vpc_id = "vpc-0df1549ece61ab5f8"
   target_type = "instance"
 }
+
 resource "aws_lb_listener" "web_listener" {
   load_balancer_arn = aws_lb.web_alb.arn
   port = 80
@@ -113,6 +127,7 @@ resource "aws_lb_listener" "web_listener" {
   }
 }
 
+
 resource "aws_s3_bucket" "tf_state" {
   bucket = "my-bucketterraform-state-${terraform.workspace}"
   lifecycle {
@@ -121,12 +136,14 @@ resource "aws_s3_bucket" "tf_state" {
   
 }
 
+
 resource "aws_s3_bucket_versioning" "enable" {
   bucket = aws_s3_bucket.tf_state.id
   versioning_configuration {
     status = "Enabled"
   }
 }
+
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "default" {
   bucket = aws_s3_bucket.tf_state.id

@@ -10,3 +10,13 @@ output "dynamo_db_state_table" {
 output "s3_state_bucket" {
   value = aws_s3_bucket.tf_state.bucket_domain_name
 }
+
+output "port_description" {
+  value = { for port in var.allowed_ports : port => "Port ${port} opened " }
+}
+
+variable "enable_autoscaling" {
+  description = "Activate or not the autoscaling feature"
+  type = bool
+  default = true
+}

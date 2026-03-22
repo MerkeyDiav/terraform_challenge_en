@@ -32,3 +32,9 @@ variable "max_size" {
   type = number
   default = 5
 }
+
+variable "allowed_ports" {
+  description = "list of autorized port"
+  type = set(number)
+  default = [80, 443]
+}
