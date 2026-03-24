@@ -47,3 +47,33 @@ variable "ami_id" {
   description = "AMI ID to use for EC2 instances"
   type        = string
 }
+
+variable "is_internal" {
+  description = "conditional use of public or private alb"
+  type = bool
+  default = false
+}
+
+variable "enable_alb" {
+  description = "active or not loadbalancer creation"
+  type = bool
+  default = true
+}
+
+
+variable "environment" {
+  description = "deployment environment dev or prod"
+  type = string
+
+  validation {
+    condition = contains(["dev", "prod"], var.environment)
+    error_message = "Environment must be either 'dev' or 'prod'."
+  }
+}
+
+variable "use_existing_vpc" {
+  description = "Whether to use an existing VPC or create a new one"
+  type        = bool
+  default     = true
+  
+}
