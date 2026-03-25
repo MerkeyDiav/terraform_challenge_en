@@ -46,6 +46,7 @@ variable "subnet_ids" {
 variable "ami_id" {
   description = "AMI ID to use for EC2 instances"
   type        = string
+  sensitive = true
 }
 
 variable "is_internal" {
