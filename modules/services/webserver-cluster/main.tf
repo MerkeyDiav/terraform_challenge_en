@@ -17,15 +17,9 @@ locals {
   
 }
 
-data "aws_vpc" "existing" {
-  count = var.use_existing_vpc  ? 1 : 0
-  tags = {
-	Name = "existing-vpc"
-  }
-}
 
 resource "aws_security_group" "http_sg" {
-	name        = "allow-http"
+	name_prefix = "allow-http-"
 	description = "Allow HTTP inbound traffic"
 	vpc_id      = local.selected_vpc_id
 
@@ -57,7 +51,7 @@ resource "aws_launch_template" "web_lt" {
     yum install -y httpd
     systemctl start httpd
     systemctl enable httpd
-    echo "Hello World" > /var/www/html/index.html
+    echo "Hello  version v2" > /var/www/html/index.html
     EOF
   )
 }
@@ -72,12 +66,25 @@ resource "aws_autoscaling_group" "web_asg" {
   max_size            = local.max_size
   desired_capacity    = local.min_size
   vpc_zone_identifier = var.subnet_ids
-  target_group_arns   = [aws_lb_target_group.web_tg.arn]
+  target_group_arns   = [aws_lb_target_group.web_tg[0].arn]
   tag {
     key                 = "Name"
     value               = "learn-terraform-asg-webserver"
     propagate_at_launch = true
   }
+  lifecycle {
+	create_before_destroy = true
+  }
+  force_delete = true
+  instance_refresh {
+	strategy = "Rolling"
+	preferences {
+	  min_healthy_percentage = 50
+
+	}
+	triggers = [ "launch_template" ]
+  }
+
 }
 
 resource "aws_lb" "web_alb" {
@@ -100,11 +107,11 @@ resource "aws_lb_target_group" "web_tg" {
 
 resource "aws_lb_listener" "web_listener" {
 	count = var.enable_alb ? 1 : 0
-	load_balancer_arn = aws_lb.web_alb.arn
+	load_balancer_arn = aws_lb.web_alb[0].arn
 	port              = var.server_port
 	protocol          = "HTTP"
 	default_action {
 		type             = "forward"
-		target_group_arn = aws_lb_target_group.web_tg.arn
+		target_group_arn = aws_lb_target_group.web_tg[0].arn
 	}
 }

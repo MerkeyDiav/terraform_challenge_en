@@ -1,5 +1,7 @@
 module "webserver_cluster" {
-  source        = "github.com/MerkeyDiav/terraform-aws-webserver-cluster?ref=v0.0.1"
+  source = "../../../../modules/services/webserver-cluster"
+  use_existing_vpc = false
+  environment = "dev"
   cluster_name  = "webservers-dev"
   instance_type = "t2.micro"
   min_size      = 2

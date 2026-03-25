@@ -74,6 +74,6 @@ variable "environment" {
 variable "use_existing_vpc" {
   description = "Whether to use an existing VPC or create a new one"
   type        = bool
-  default     = true
+  default     = false
   
 }
