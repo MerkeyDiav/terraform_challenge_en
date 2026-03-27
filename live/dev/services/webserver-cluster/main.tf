@@ -21,3 +21,15 @@ output "alb_dns_name" {
   value = module.webserver_cluster.alb_dns_name
 }
 
+
+
+# Appel du module multi-region avec le bon chemin relatif et les providers aliasés
+module "multi_region_app" {
+  source   = "../../../../modules/multi_region"
+  app_name = "my-app"
+
+  providers = {
+    aws.primary = aws.primary
+    aws.replica = aws.replica
+  }
+}
