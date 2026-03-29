@@ -114,4 +114,5 @@ resource "aws_lb_listener" "web_listener" {
 		type             = "forward"
 		target_group_arn = aws_lb_target_group.web_tg[0].arn
 	}
+	// Les ressources d'alarme CloudWatch et SNS sont maintenant définies dans cloudwatch.tf et seront automatiquement prises en compte lors de l'exécution de Terraform dans ce module. Les validations sur les variables sont également en place pour garantir la robustesse de la configuration.
 }

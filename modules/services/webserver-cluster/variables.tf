@@ -8,6 +8,10 @@ variable "instance_type" {
   description = "The type of EC2 instance to create"
   type        = string
   default     = "t2.micro"
+  validation {
+    condition     = can(regex("^t[23]\\.", var.instance_type))
+    error_message = "Instance type must be a t2 or t3 family type."
+  }
 }
 
 variable "egress_cidr" {
