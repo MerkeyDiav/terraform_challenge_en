@@ -82,7 +82,6 @@ resource "aws_autoscaling_group" "web_asg" {
 	  min_healthy_percentage = 50
 
 	}
-	triggers = [ "launch_template" ]
   }
 
 }
