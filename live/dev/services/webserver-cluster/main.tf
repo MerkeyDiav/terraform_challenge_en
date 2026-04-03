@@ -1,3 +1,12 @@
+terraform {
+  cloud {
+    organization = "devops-acme"
+
+    workspaces {
+      name = "webserver-cluster-dev"
+    }
+  }
+}
 module "webserver_cluster" {
   source = "../../../../modules/services/webserver-cluster"
   use_existing_vpc = false
